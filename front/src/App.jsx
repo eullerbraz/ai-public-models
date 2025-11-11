@@ -1,12 +1,17 @@
 import { useState } from 'react';
 import './App.css';
+import generateCaption from './models/api';
 
 function App() {
   const [imgSrc, setImgSrc] = useState(null);
   const [caption, setCaption] = useState('');
 
-  function generateCaption() {
-    setCaption('A beautiful scenery with mountains and a lake.');
+  async function addCaption() {
+    setCaption('Generating caption...');
+
+    const caption = await generateCaption(imgSrc);
+
+    setCaption(caption);
   }
 
   return (
@@ -15,7 +20,7 @@ function App() {
 
       <div className='url-form'>
         <input onChange={(e) => setImgSrc(e.target.value)}></input>
-        <button onClick={generateCaption}>Generate</button>
+        <button onClick={addCaption}>Generate</button>
       </div>
 
       <div className='captioned-image'>
