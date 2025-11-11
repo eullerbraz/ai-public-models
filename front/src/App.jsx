@@ -1,10 +1,11 @@
 import { useState } from 'react';
 import './App.css';
-import generateCaption from './models/api';
+import { generateCaption, translate } from './models/api';
 
 function App() {
   const [imgSrc, setImgSrc] = useState(null);
-  const [caption, setCaption] = useState('');
+  const [caption, setCaption] = useState('<Caption>');
+  const [captionPTBR, setCaptionPTBR] = useState('<Legenda>');
 
   async function addCaption() {
     setCaption('Generating caption...');
@@ -12,6 +13,12 @@ function App() {
     const caption = await generateCaption(imgSrc);
 
     setCaption(caption);
+
+    setCaptionPTBR('Traduzindo...');
+
+    const captionPTBR = await translate(caption);
+
+    setCaptionPTBR(captionPTBR);
   }
 
   return (
@@ -26,6 +33,7 @@ function App() {
       <div className='captioned-image'>
         <img height={200} style={{ marginBottom: '10px' }} src={imgSrc}></img>
         <span>{caption}</span>
+        <span>{captionPTBR}</span>
       </div>
     </>
   );
