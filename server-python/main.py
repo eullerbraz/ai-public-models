@@ -1,4 +1,8 @@
-from flask import Flask
+from flask import Flask, request, send_from_directory
+
+from models.api import convert_text_to_audio
+from utils import save_audio
+from uuid import uuid4
 
 app = Flask(__name__)
 
@@ -6,3 +10,18 @@ app = Flask(__name__)
 def hello():
     return "Hello, World!"
 
+@app.route("/text-to-audio", methods=["POST"])
+def text_to_audio():
+    text =  request.json['text']
+
+    file_id = uuid4()
+
+    audio = convert_text_to_audio(text)
+
+    save_audio(audio, file_id)
+
+    return f'audiou/{file_id}.wav'
+
+@app.route("/audio/<path:audio_file>")
+def get_audio(audio_file):
+    return send_from_directory('audio', audio_file)
