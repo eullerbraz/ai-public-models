@@ -16,11 +16,12 @@ def text_to_audio():
 
     file_id = uuid4()
 
-    audio = convert_text_to_audio(text)
 
-    save_audio(audio, file_id)
+    audio, sample_rate = convert_text_to_audio(text)
 
-    return f'audiou/{file_id}.wav'
+    save_audio(audio, sample_rate, file_id)
+
+    return f'audio/{file_id}.wav'
 
 @app.route("/audio/<path:audio_file>")
 def get_audio(audio_file):

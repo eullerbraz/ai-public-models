@@ -1,18 +1,22 @@
 from transformers import AutoProcessor, BarkModel
+from optimum.bettertransformer import BetterTransformer
+
 
 
 def pipeline(model_name: str):
     processor = AutoProcessor.from_pretrained(model_name)
     model = BarkModel.from_pretrained(model_name)
 
-    model = model.to_bettertransformer()
+    model = BetterTransformer.transform(model)
+
+    sample_rate = model.generation_config.sample_rate
 
     def pipe(text: str):
         model_input = processor(text, voice_preset='v2/pt_speaker_8')
         
-        audio = model.generate_speech(**model_input)
+        audio = model.generate(**model_input)
 
-        return audio
+        return audio, sample_rate
 
     return pipe
 
