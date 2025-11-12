@@ -1,11 +1,14 @@
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import './App.css';
-import { generateCaption, translate } from './models/api';
+import { convertToAudio, generateCaption, translate } from './models/api';
 
 function App() {
   const [imgSrc, setImgSrc] = useState(null);
   const [caption, setCaption] = useState('<Caption>');
   const [captionPTBR, setCaptionPTBR] = useState('<Legenda>');
+  const [audioSrc, setAudioSrc] = useState(null);
+
+  const captionAudio = useRef();
 
   async function addCaption() {
     setCaption('Generating caption...');
@@ -19,7 +22,23 @@ function App() {
     const captionPTBR = await translate(caption);
 
     setCaptionPTBR(captionPTBR);
+
+    const audioUrl = await convertToAudio(captionPTBR);
+
+    const audioSrc = `http://localhost:5000/${audioUrl}`;
+
+    setAudioSrc(audioSrc);
   }
+
+  useEffect(() => {
+    if (audioSrc && captionAudio.current) {
+      captionAudio.current.pause();
+
+      captionAudio.current.load();
+
+      captionAudio.current.play();
+    }
+  }, [audioSrc]);
 
   return (
     <>
@@ -34,6 +53,9 @@ function App() {
         <img height={200} style={{ marginBottom: '10px' }} src={imgSrc}></img>
         <span>{caption}</span>
         <span>{captionPTBR}</span>
+        <audio controls ref={captionAudio}>
+          <source src={audioSrc} type='audio/wav' />
+        </audio>
       </div>
     </>
   );

@@ -18,4 +18,18 @@ async function translate(captionENG) {
   return data.translated_text;
 }
 
-export { generateCaption, translate };
+async function convertToAudio(captionPTBR) {
+  const response = await fetch('http://localhost:5000/text-to-audio', {
+    method: 'POST',
+    headers: {
+      'Content-Type': 'application/json',
+    },
+    body: JSON.stringify({ text: captionPTBR }),
+  });
+
+  const data = await response.json();
+
+  return data.url;
+}
+
+export { convertToAudio, generateCaption, translate };
